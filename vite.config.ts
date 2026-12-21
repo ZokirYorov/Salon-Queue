@@ -14,6 +14,8 @@ export default defineConfig(({ mode }) => {
             VitePWA({
                 registerType: 'autoUpdate',
 
+                includeAssets: ['apple-touch-icon-180.png'],
+
                 manifest: {
                     id: '/',
                     name: 'OnTime Navbat',
@@ -31,21 +33,34 @@ export default defineConfig(({ mode }) => {
 
                     icons: [
                         {
-                            src: '/ontime-navbat-icon-192.png',
+                            src: '/ontime-navbat-app-192.png',
                             sizes: '192x192',
                             type: 'image/png',
                             purpose: 'any'
                         },
                         {
-                            src: '/ontime-navbat-icon-512.png',
+                            src: '/ontime-navbat-app-512.png',
                             sizes: '512x512',
                             type: 'image/png',
-                            purpose: 'any maskable'
+                            purpose: 'any'
+                        },
+                        {
+                            src: '/ontime-navbat-maskable-192.png',
+                            sizes: '192x192',
+                            type: 'image/png',
+                            purpose: 'maskable'
+                        },
+                        {
+                            src: '/ontime-navbat-maskable-512.png',
+                            sizes: '512x512',
+                            type: 'image/png',
+                            purpose: 'maskable'
                         }
                     ]
                 },
                 devOptions: {
-                    enabled: true
+                    // Dev rejimida SW eski keshni ushlab qolmasin (telefonda sinashda muammo bo'lgan)
+                    enabled: false
                 }
             })
         ],

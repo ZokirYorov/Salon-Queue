@@ -131,16 +131,30 @@
         </div>
       </section>
 
-      <div class="flex gap-2 overflow-x-auto pb-1">
+      <div
+          ref="tabsEl"
+          role="tablist"
+          class="relative flex w-full gap-1 rounded-2xl border border-slate-200 bg-slate-100 p-1 lg:inline-flex lg:w-auto dark:border-slate-700 dark:bg-slate-800"
+      >
+        <span
+            aria-hidden="true"
+            class="pointer-events-none absolute top-1 bottom-1 left-0 rounded-xl bg-white shadow-sm dark:bg-slate-700 motion-reduce:transition-none"
+            :class="indicatorReady ? 'transition-[transform,width] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]' : ''"
+            :style="indicatorStyle"
+        />
         <button
           v-for="tab in filterTabs"
           :key="tab.key"
+          :ref="(el) => setTabRef(tab.key, el)"
           type="button"
+          role="tab"
+          :aria-selected="activeFilter === tab.key"
+          :title="tab.label"
           @click="activeFilter = tab.key"
-          class="cursor-pointer rounded-full px-3 py-2 border text-xs font-black transition"
+          class="relative z-10 min-w-0 flex-auto cursor-pointer truncate whitespace-nowrap rounded-xl px-2 py-2 text-[11px] font-black transition-colors duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-500 sm:px-3 sm:text-xs lg:flex-none lg:px-4"
           :class="activeFilter === tab.key
-          ? 'bg-teal-600 border-teal-600 text-white'
-          : 'hover:border-teal-600 bg-white dark:border-gray-600 border-gray-200 text-slate-500 hover:text-teal-600 dark:bg-slate-800 dark:text-slate-300  dark:hover:text-teal-400'"
+          ? 'text-teal-700 dark:text-teal-300'
+          : 'text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-white'"
         >
           {{ tab.label }}
         </button>
@@ -204,6 +218,52 @@
               <i class="fa-regular fa-calendar-check"></i>
               {{ bookingTimeRange(b) }}
             </p>
+
+            <!-- Bekor qilish sababi: faqat backend cancellationReason qaytarsa va u bo'sh bo'lmasa chiqadi -->
+            <p
+                v-if="b.status === 'CANCELLED_BY_BUSINESS' && b.cancellationReason?.trim()"
+                class="mt-1 rounded-xl border border-red-100 bg-red-50/70 px-3 py-2 text-xs leading-relaxed text-slate-600 wrap-break-word dark:border-red-500/20 dark:bg-red-500/5 dark:text-slate-300"
+            >
+              <span class="font-bold text-red-700 dark:text-red-300">{{ t('bookings.cancelReason') }}:</span>
+              {{ b.cancellationReason }}
+            </p>
+
+            <div
+                v-if="myReviews[b.id]"
+                class="mt-1 rounded-xl border border-amber-100 bg-amber-50/60 px-3 py-2 dark:border-amber-500/20 dark:bg-amber-500/5"
+            >
+              <div class="flex flex-wrap items-center gap-x-2 gap-y-1">
+                <span
+                    class="inline-flex items-center gap-0.5"
+                    role="img"
+                    :aria-label="`${myReviews[b.id].stars} / 5`"
+                >
+                  <svg
+                      v-for="star in 5"
+                      :key="star"
+                      class="h-4 w-4"
+                      :class="star <= myReviews[b.id].stars ? 'text-amber-400' : 'text-slate-300 dark:text-slate-600'"
+                      viewBox="0 0 20 20"
+                      fill="currentColor"
+                      aria-hidden="true"
+                  >
+                    <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" />
+                  </svg>
+                </span>
+                <span class="text-xs font-bold text-slate-700 dark:text-slate-200">
+                  {{ t('bookings.yourReview') }}
+                </span>
+                <span class="text-[11px] text-slate-400">
+                  {{ formatDateTime(myReviews[b.id].createdAt) }}
+                </span>
+              </div>
+              <p
+                  v-if="myReviews[b.id].comment"
+                  class="mt-1 text-xs leading-relaxed text-slate-600 dark:text-slate-300 line-clamp-3 break-words"
+              >
+                {{ myReviews[b.id].comment }}
+              </p>
+            </div>
           </div>
           <div class="flex flex-wrap items-center gap-2 shrink-0">
             <RouterLink
@@ -212,6 +272,18 @@
             >
               {{ t('bookings.businessPage', { name: b.businessName }) }}
             </RouterLink>
+            <!-- Biznes bekor qilgan bronda: biznesga qo'ng'iroq qilish -->
+            <a
+              v-if="b.status === 'CANCELLED_BY_BUSINESS' && businessPhones[b.businessId]"
+              :href="phoneHref(businessPhones[b.businessId])"
+              :aria-label="`${t('book.call')}: ${formatPhone(businessPhones[b.businessId])}`"
+              class="inline-flex items-center gap-1.5 rounded-lg bg-teal-600 px-2.5 py-1.5 text-xs font-black text-white transition hover:bg-teal-700"
+            >
+              <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z" />
+              </svg>
+              {{ t('book.call') }}
+            </a>
             <button
               v-if="canCancel(b.status)"
               @click="cancelTarget = b"
@@ -220,11 +292,11 @@
               {{ t('common.cancel') }}
             </button>
             <button
-              v-if="b.status === 'COMPLETED'"
+              v-if="b.status === 'COMPLETED' && !myReviews[b.id] && reviewsLoaded"
               @click="openReview(b)"
               class="cursor-pointer rounded-lg px-2.5 py-1.5 text-xs font-black text-teal-600 transition hover:bg-teal-50 dark:text-teal-300 dark:hover:bg-teal-500/10"
             >
-              {{ reviewedBookingIds.has(b.id) ? t('bookings.reviewAgain') : t('bookings.leaveReview') }}
+              {{ t('bookings.leaveReview') }}
             </button>
           </div>
         </div>
@@ -379,15 +451,16 @@
 </template>
 
 <script setup lang="ts">
-import {ref, computed, onMounted, reactive} from 'vue';
+import {ref, computed, onMounted, onBeforeUnmount, reactive, watch, nextTick} from 'vue';
 import { RouterLink } from 'vue-router';
 import { useToast } from 'vue-toastification';
 import { useI18n } from 'vue-i18n';
 import { bookingsApi } from '@/api/bookings';
 import { reviewsApi } from '@/api/reviews';
 import { useAuthStore } from '@/stores/auth';
-import type { Booking, BookingStatus } from '@/types/api';
-import { statusLabel, statusClass, statusBorderClass } from '@/utils/format';
+import type { Booking, BookingStatus, Review } from '@/types/api';
+import { statusLabel, statusClass, statusBorderClass, formatPhone, phoneHref } from '@/utils/format';
+import { businessesApi } from '@/api/businesses';
 import { apiErrorMessage } from '@/utils/apiError';
 import { Building2, User } from 'lucide-vue-next';
 import { bookingStaffName } from '@/utils/names';
@@ -400,7 +473,9 @@ const toast = useToast();
 const { t } = useI18n();
 const bookings = ref<Booking[]>([]);
 const loading = ref(false);
-const reviewedBookingIds = ref<Set<string>>(new Set());
+/** Mijozning o'z sharhlari, bookingId bo'yicha. Har bir bronga bitta sharh. */
+const myReviews = ref<Record<string, Review>>({});
+const reviewsLoaded = ref(false);
 const activeFilter = ref<BookingFilter>('all');
 
 const reviewTarget = ref<Booking | null>(null);
@@ -493,6 +568,57 @@ async function loadBookings() {
   } finally {
     loading.value = false;
   }
+  loadMyReviews();
+  loadBusinessPhones();
+}
+
+/** Bron javobida biznes raqami yo'q: biznes bekor qilgan bronlar uchun alohida olamiz. */
+const businessPhones = ref<Record<string, string>>({});
+
+async function loadBusinessPhones() {
+  const ids = [...new Set(
+    bookings.value
+      .filter((b) => b.status === 'CANCELLED_BY_BUSINESS' && !(b.businessId in businessPhones.value))
+      .map((b) => b.businessId)
+  )];
+  await Promise.all(
+    ids.map(async (id) => {
+      try {
+        const { data } = await businessesApi.getById(id);
+        if (data.contactPhone?.trim()) {
+          businessPhones.value = { ...businessPhones.value, [id]: data.contactPhone.trim() };
+        }
+      } catch {
+        // raqam olinmasa tugma chiqmaydi
+      }
+    })
+  );
+}
+
+// Mijoz bo'yicha sharh filtri API'da yo'q: bajarilgan bronlardagi bizneslarning
+// sharhlarini olib, bookingId bo'yicha o'zimiznikini ajratamiz.
+async function loadMyReviews() {
+  const completed = bookings.value.filter((b) => b.status === 'COMPLETED');
+  const myBookingIds = new Set(completed.map((b) => b.id));
+  const businessIds = [...new Set(completed.map((b) => b.businessId))];
+  const found: Record<string, Review> = {};
+  await Promise.all(
+    businessIds.map(async (businessId) => {
+      try {
+        const { data } = await reviewsApi.getAll({ businessId });
+        for (const r of data) {
+          if (!myBookingIds.has(r.bookingId)) continue;
+          // Backend hozircha bir bronga bir nechta sharhni qabul qiladi: eng oxirgisini olamiz
+          const prev = found[r.bookingId];
+          if (!prev || r.createdAt > prev.createdAt) found[r.bookingId] = r;
+        }
+      } catch {
+        // sharhlar yuklanmasa jim o'tkazamiz
+      }
+    })
+  );
+  myReviews.value = found;
+  reviewsLoaded.value = true;
 }
 
 async function confirmCancel() {
@@ -522,12 +648,21 @@ async function submitReview() {
   submittingReview.value = true;
   reviewError.value = '';
   try {
-    await reviewsApi.create({
-      bookingId: reviewTarget.value.id,
+    const bookingId = reviewTarget.value.id;
+    const comment = reviewForm.comment.trim();
+    const { data } = await reviewsApi.create({
+      bookingId,
       stars: reviewForm.stars,
-      comment: reviewForm.comment.trim() || undefined
+      comment: comment || undefined
     });
-    reviewedBookingIds.value.add(reviewTarget.value.id);
+    // Javob bo'sh kelsa ham kartada darhol ko'rsatamiz
+    myReviews.value = {
+      ...myReviews.value,
+      [bookingId]: data?.bookingId
+        ? data
+        : ({ id: '', bookingId, businessId: null, staffId: null, staffFirstName: null, staffLastName: null,
+             stars: reviewForm.stars, comment, createdAt: new Date().toISOString() } as Review),
+    };
     reviewTarget.value = null;
     toast.success(t('bookings.reviewSent'));
   } catch (e) {
@@ -538,4 +673,49 @@ async function submitReview() {
 }
 
 onMounted(loadBookings);
+
+// --- Filtr tablari ostidagi suzib yuruvchi fon ---
+const tabsEl = ref<HTMLElement | null>(null);
+const tabRefs = new Map<string, HTMLElement>();
+const indicatorStyle = ref<Record<string, string>>({ width: '0px', opacity: '0' });
+const indicatorReady = ref(false);
+let tabsObserver: ResizeObserver | null = null;
+
+function setTabRef(key: string, el: unknown) {
+  if (el instanceof HTMLElement) tabRefs.set(key, el);
+  else tabRefs.delete(key);
+}
+
+function updateIndicator() {
+  const el = tabRefs.get(activeFilter.value);
+  if (!el) return;
+  indicatorStyle.value = {
+    width: `${el.offsetWidth}px`,
+    transform: `translateX(${el.offsetLeft}px)`,
+    opacity: '1',
+  };
+}
+
+watch(activeFilter, () => nextTick(updateIndicator));
+
+// Tablar yuklanishdan keyin paydo bo'ladi: ref o'rnatilganda o'lchaymiz va o'lcham o'zgarishini kuzatamiz
+// (ekran eni, til almashishi). Birinchi o'lchovdan keyingina animatsiyani yoqamiz.
+watch(tabsEl, (el) => {
+  tabsObserver?.disconnect();
+  tabsObserver = null;
+  indicatorReady.value = false;
+  if (!el) return;
+  nextTick(() => {
+    updateIndicator();
+    requestAnimationFrame(() => { indicatorReady.value = true; });
+    if (typeof ResizeObserver !== 'undefined') {
+      tabsObserver = new ResizeObserver(() => updateIndicator());
+      tabsObserver.observe(el);
+      tabRefs.forEach((btn) => tabsObserver!.observe(btn));
+    }
+  });
+});
+
+onBeforeUnmount(() => tabsObserver?.disconnect());
+
 </script>

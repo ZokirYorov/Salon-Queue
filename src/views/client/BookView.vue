@@ -129,18 +129,28 @@
                 </div>
               </div>
               <div class="flex flex-wrap items-center gap-2 mt-4 text-xs">
-                <a
+                <div
                     v-if="business.contactPhone"
-                    :href="`tel:${business.contactPhone}`"
-                    class="inline-flex items-center gap-1.5 rounded-full bg-teal-600 px-3 py-2 font-black text-white transition hover:bg-teal-700"
+                    class="inline-flex items-stretch overflow-hidden rounded-full border border-teal-600 dark:border-teal-500"
                 >
-                  <svg
-                      class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"
+                  <a
+                      :href="phoneHref(business.contactPhone)"
+                      :aria-label="`${t('book.call')}: ${formattedPhone}`"
+                      class="inline-flex items-center gap-1.5 bg-teal-600 px-3 py-2 font-black text-white transition hover:bg-teal-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-white"
                   >
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z" />
-                  </svg>
-                  {{ t('book.call') }}
-                </a>
+                    <svg
+                        class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"
+                    >
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z" />
+                    </svg>
+                    {{ t('book.call') }}
+                  </a>
+                  <span
+                      class="inline-flex items-center bg-white px-3 py-2 font-bold tabular-nums whitespace-nowrap text-slate-700 select-all dark:bg-slate-800 dark:text-slate-200"
+                  >
+                    {{ formattedPhone }}
+                  </span>
+                </div>
                 <a
                   v-if="directionsUrl"
                   :href="directionsUrl"
@@ -155,12 +165,6 @@
                   </svg>
                   {{ t('book.directions') }}
                 </a>
-                <span
-                    v-if="business.contactPhone"
-                    class="font-semibold text-slate-400"
-                >
-                  {{ business.contactPhone }}
-                </span>
                 <span class="flex items-center gap-1.5 text-slate-500 dark:text-slate-400 font-medium">
                   <svg
                       class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"
@@ -370,36 +374,86 @@
             >
               {{ t('book.noStaff') }}
             </div>
-            <div class="flex gap-3 mt-3 flex-wrap pb-1 -mx-1 px-1">
+            <!-- Telefon: 1 ustun · sm–md: karta mazmuniga qarab (kamida 15rem) · lg: 3 ustun -->
+            <div class="grid grid-cols-1 sm:grid-cols-[repeat(auto-fill,minmax(15rem,1fr))] lg:grid-cols-3 gap-2 mt-3">
               <button
                 v-for="s in filteredStaff"
                 :key="s.id"
                 type="button"
                 @click="selectStaff(s.id)"
-                class="flex flex-col cursor-pointer items-center gap-1.5 text-center border rounded-xl px-3 py-3 flex-shrink-0 w-28 transition"
-                :class="form.staffId === s.id
-                ? 'border-indigo-500 bg-indigo-50 dark:bg-indigo-500/10 hover:bg-indigo-100 dark:hover:bg-indigo-500/20'
-                : 'border-slate-200 dark:border-slate-600 hover:border-indigo-300 hover:bg-slate-50 dark:hover:bg-slate-700/50'"
+                :aria-pressed="form.staffId === s.id"
+                class="relative flex cursor-pointer items-center gap-3 text-left border rounded-xl p-3 transition"
+                :class="[
+                  form.staffId === s.id
+                    ? 'border-indigo-500 bg-indigo-50 ring-1 ring-indigo-500 dark:bg-indigo-500/10 hover:bg-indigo-100 dark:hover:bg-indigo-500/20'
+                    : 'border-slate-200 dark:border-slate-600 hover:border-indigo-300 hover:bg-slate-50 dark:hover:bg-slate-700/50',
+                  staffAvailability[s.id]?.free === 0 && form.staffId !== s.id ? 'opacity-60' : ''
+                ]"
               >
-                <span class="w-10 h-10 rounded-full bg-indigo-500 text-white text-sm font-bold flex items-center justify-center overflow-hidden">
-                  <img
-                    v-if="s.avatarUrl"
-                    :src="getAvatarUrl(s.avatarUrl)"
-                    :alt="personName(s)"
-                    class="w-full h-full object-cover"
+                <span class="relative flex-shrink-0">
+                  <span class="w-12 h-12 rounded-full bg-gradient-to-br from-indigo-500 to-teal-500 text-white text-base font-bold flex items-center justify-center overflow-hidden">
+                    <img
+                      v-if="s.avatarUrl"
+                      :src="getAvatarUrl(s.avatarUrl)"
+                      :alt="personName(s)"
+                      class="w-full h-full object-cover"
+                    />
+                    <template v-else>{{ firstInitial(s) }}</template>
+                  </span>
+                  <span
+                      class="absolute bottom-0 right-0 w-3.5 h-3.5 rounded-full border-2 border-white dark:border-slate-800"
+                      :class="staffAvailability[s.id]?.free ? 'bg-emerald-500' : 'bg-slate-400'"
                   />
-                  <template v-else>{{ firstInitial(s) }}</template>
+                </span>
+
+                <span class="min-w-0 flex-1">
+                  <span class="flex items-center gap-2">
+                    <span class="text-sm font-semibold text-slate-900 dark:text-white truncate">
+                      {{ personName(s) }}
+                    </span>
+                    <span
+                        v-if="staffRatings[s.id]"
+                        class="flex-shrink-0 inline-flex items-center gap-0.5 text-xs font-bold text-amber-600 dark:text-amber-400"
+                    >
+                      ⭐ {{ staffRatings[s.id].toFixed(1) }}
+                      <span class="font-medium text-slate-400">({{ staffReviewCounts[s.id] }})</span>
+                    </span>
+                    <span
+                        v-else
+                        class="flex-shrink-0 rounded-full bg-teal-50 px-1.5 py-0.5 text-[10px] font-bold text-teal-700 dark:bg-teal-500/10 dark:text-teal-300"
+                    >
+                      {{ t('common.new') }}
+                    </span>
+                  </span>
+
+                  <span
+                      v-if="staffAvailability[s.id]?.next != null"
+                      class="mt-1 flex items-center gap-1 text-xs text-slate-500 dark:text-slate-400"
+                  >
+                    <svg class="w-3.5 h-3.5 text-emerald-500" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                    </svg>
+                    <span>
+                      {{ t('book.staffNextFree') }}
+                      <b class="font-bold text-slate-800 dark:text-slate-100 tabular-nums">{{ minutesToLabel(staffAvailability[s.id].next!) }}</b>
+                      · {{ t('book.staffFreeCount', { n: staffAvailability[s.id].free }) }}
+                    </span>
+                  </span>
+                  <span
+                      v-else-if="possibleStarts.length"
+                      class="mt-1 block text-xs font-medium text-slate-400"
+                  >
+                    {{ t('book.staffFullyBooked') }}
+                  </span>
                 </span>
                 <span
-                    class="text-xs font-semibold text-slate-800 dark:text-slate-200 truncate w-full"
+                    class="flex-shrink-0 w-5 h-5 rounded-full border-2 flex items-center justify-center transition"
+                    :class="form.staffId === s.id ? 'bg-indigo-600 border-indigo-600 text-white' : 'border-slate-300 dark:border-slate-500'"
+                    aria-hidden="true"
                 >
-                  {{ personName(s) }}
-                </span>
-                <span
-                    v-if="staffRatings[s.id]"
-                    class="text-[11px] text-amber-500 font-semibold flex items-center gap-0.5"
-                >
-                  ⭐ {{ staffRatings[s.id].toFixed(1) }}
+                  <svg v-if="form.staffId === s.id" class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7" />
+                  </svg>
                 </span>
               </button>
             </div>
@@ -743,7 +797,7 @@ import { useAuthStore } from '@/stores/auth';
 import { useAuthModal } from '@/composables/useAuthModal';
 import type { Business, OfferedService, StaffMember, BusinessHours, Booking, Review } from '@/types/api';
 import { weekdayFromDate, toMinutes, todayIso, isStaffBusy, generatePossibleStarts, minutesToLabel, dateAndMinutesToIso } from '@/utils/scheduling';
-import { formatPrice, formatDate } from '@/utils/format';
+import { formatPrice, formatDate, formatPhone, phoneHref } from '@/utils/format';
 import { firstInitial, personName, reviewCustomerName, reviewStaffName } from '@/utils/names';
 import { apiErrorMessage } from '@/utils/apiError';
 // import { mediaUrl } from '@/utils/media';
@@ -790,6 +844,8 @@ const formCleaned = () => {
 
 
 
+const formattedPhone = computed(() => formatPhone(business.value?.contactPhone));
+
 function tomorrowIso(): string {
   const d = new Date();
   d.setDate(d.getDate() + 1);
@@ -803,6 +859,7 @@ const filteredStaff = computed(() => {
   return staff.value.filter((s) => s.serviceIds?.includes(form.offeredServiceId));
 });
 const staffRatings = ref<Record<string, number>>({});
+const staffReviewCounts = ref<Record<string, number>>({});
 const businessAvgRating = ref(0);
 const businessReviewCount = ref(0);
 const businessReviews = ref<Review[]>([]);
@@ -895,6 +952,23 @@ const possibleStarts = computed(() => {
 const availableStarts = computed(() => possibleStarts.value.filter((min) => !isSlotDisabled(min)));
 const unavailableStarts = computed(() => possibleStarts.value.filter((min) => isSlotDisabled(min)));
 
+/** Har bir xodim uchun tanlangan kundagi bo'sh vaqtlar: kartada "eng yaqin bo'sh vaqt" ko'rsatish uchun. */
+const staffAvailability = computed(() => {
+  const result: Record<string, { free: number; next: number | null }> = {};
+  const svc = selectedService.value;
+  for (const s of filteredStaff.value) {
+    if (!svc) {
+      result[s.id] = { free: 0, next: null };
+      continue;
+    }
+    const free = possibleStarts.value.filter(
+      (min) => !isSlotPast(min) && !isStaffBusy(dayBookings.value, s.id, min, min + svc.durationMinutes)
+    );
+    result[s.id] = { free: free.length, next: free[0] ?? null };
+  }
+  return result;
+});
+
 function isSlotBusy(min: number): boolean {
   if (!form.staffId || !selectedService.value) return false;
   return isStaffBusy(dayBookings.value, form.staffId, min, min + selectedService.value.durationMinutes);
@@ -959,6 +1033,7 @@ async function loadStaffRatings() {
         const { data } = await reviewsApi.getAll({ staffId: s.id });
         if (data.length > 0) {
           staffRatings.value[s.id] = data.reduce((sum, r) => sum + r.stars, 0) / data.length;
+          staffReviewCounts.value[s.id] = data.length;
         }
       } catch {
         // reyting yuklanmasa jim o'tkazamiz

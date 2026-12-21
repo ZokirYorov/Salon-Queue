@@ -42,3 +42,20 @@ const STATUS_BORDER_CLASSES: Record<string, string> = {
 export function statusBorderClass(status: string): string {
   return STATUS_BORDER_CLASSES[status] ?? 'border-l-slate-300'
 }
+
+/** Telefon raqamini o'qishga qulay ko'rinishga keltiradi: +998 90 123 45 67 */
+export function formatPhone(phone: string | null | undefined): string {
+  if (!phone) return ''
+  const digits = phone.replace(/\D/g, '')
+  const local = digits.length === 12 && digits.startsWith('998') ? digits.slice(3) : digits.length === 9 ? digits : null
+  if (!local) return phone.trim()
+  return `+998 ${local.slice(0, 2)} ${local.slice(2, 5)} ${local.slice(5, 7)} ${local.slice(7, 9)}`
+}
+
+/** tel: havolasi uchun faqat raqamlar va boshidagi + belgisi. */
+export function phoneHref(phone: string | null | undefined): string {
+  if (!phone) return ''
+  const digits = phone.replace(/\D/g, '')
+  if (digits.length === 9) return `tel:+998${digits}`
+  return `tel:${phone.trim().startsWith('+') ? '+' : ''}${digits}`
+}

@@ -150,6 +150,8 @@ export interface Booking {
   endAt: string
   status: BookingStatus
   customerNote: string
+  /** Biznes bekor qilganda yozgan sabab (backend qaytarsa) */
+  cancellationReason?: string | null
   createdAt: string
   updatedAt: string
 }

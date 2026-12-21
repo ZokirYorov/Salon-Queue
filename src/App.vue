@@ -2,6 +2,7 @@
   <div class="flex flex-col h-full w-full">
     <RouterView/>
     <AuthModal />
+    <IosInstallGuide />
     <MobileTabBar v-if="showTabBar" />
   </div>
 </template>
@@ -10,6 +11,7 @@
 import { computed } from 'vue'
 import { useRoute } from 'vue-router'
 import AuthModal from '@/components/AuthModal.vue'
+import IosInstallGuide from '@/components/IosInstallGuide.vue'
 import MobileTabBar from '@/components/MobileTabBar.vue'
 
 const route = useRoute()

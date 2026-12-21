@@ -9,16 +9,27 @@
       {{ displayLabel }}
     </button>
 
+    <!-- Telefonda: orqa fon (bosilsa yopiladi) -->
     <div
       v-if="open"
-      class="absolute left-0 top-full mt-2 z-30 w-72 bg-white dark:bg-[#1e293b] border border-slate-200 dark:border-slate-600 rounded-2xl shadow-xl p-4"
+      class="fixed inset-0 z-[60] bg-slate-950/40 sm:hidden"
+      @click="open = false"
+    />
+
+    <!-- Telefonda pastdan chiqadigan to'liq kenglikdagi panel, kompyuterda dropdown -->
+    <div
+      v-if="open"
+      role="dialog"
+      class="fixed inset-x-0 bottom-0 z-61 max-h-[85vh] overflow-y-auto bg-white dark:bg-[#1e293b] border-t border-slate-200 dark:border-slate-600 rounded-t-3xl shadow-2xl p-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))]
+             sm:absolute sm:inset-x-auto sm:bottom-auto sm:left-0 sm:top-full sm:mt-2 sm:z-30 sm:w-72 sm:max-h-none sm:overflow-visible sm:border sm:rounded-2xl sm:shadow-xl sm:p-4"
     >
+      <div class="mx-auto mb-4 h-1.5 w-10 rounded-full bg-slate-200 dark:bg-slate-600 sm:hidden" />
       <div class="flex items-center justify-between mb-3">
-        <button type="button" @click="shiftMonth(-1)" class="w-7 h-7 flex items-center justify-center rounded-lg text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-700 transition">
+        <button type="button" @click="shiftMonth(-1)" class="w-10 h-10 sm:w-7 sm:h-7 flex items-center justify-center rounded-lg text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-700 transition">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" /></svg>
         </button>
         <p class="text-sm font-semibold text-slate-800 dark:text-white">{{ monthLabel }}</p>
-        <button type="button" @click="shiftMonth(1)" class="w-7 h-7 flex items-center justify-center rounded-lg text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-700 transition">
+        <button type="button" @click="shiftMonth(1)" class="w-10 h-10 sm:w-7 sm:h-7 flex items-center justify-center rounded-lg text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-700 transition">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" /></svg>
         </button>
       </div>
@@ -28,7 +39,7 @@
             v-for="(d, i) in weekdayLabels"
             :key="d"
             :class="i === 0 ?'text-red-500' : 'text-slate-400'"
-            class="text-[10px] font-bold text-center py-1"
+            class="text-xs sm:text-[10px] font-bold text-center py-1"
         >
           {{ d }}
         </span>
@@ -43,7 +54,7 @@
           :disabled="isDisabled(day)"
           @click="pick(day)"
           :class="[
-            'h-8 rounded-lg text-xs font-semibold transition',
+            'h-11 sm:h-8 rounded-lg text-sm sm:text-xs font-semibold transition',
             isSelected(day) ? 'bg-indigo-600 text-white hover:bg-indigo-700' :
             isDisabled(day) ? 'text-slate-300 dark:text-slate-600 cursor-not-allowed' :
             isToday(day) ? 'border border-indigo-400 text-indigo-600 dark:text-indigo-300 hover:bg-indigo-50 dark:hover:bg-indigo-500/10' :
@@ -87,12 +98,12 @@ watch(selectedDate, (d) => {
 });
 const minDate = computed(() => (props.min ? parseIso(props.min) : null));
 
+// Sarlavha ko'rilayotgan oyni ko'rsatadi (tanlangan sanani emas), aks holda
+// oy almashtirilganda sarlavha o'zgarmay qoladi.
 const monthLabel = computed(() => {
-  const d = selectedDate.value;
-  const day = d.getDate().toString().padStart(2, '0');
-  const month = (d.getMonth() + 1).toString().padStart(2, '0');
-  const year = d.getFullYear().toString().padStart(2, '0');
-  return `${year}-${month}-${day}`;
+  const label = new Date(viewYear.value, viewMonth.value, 1)
+    .toLocaleDateString(dateLocale(), { month: 'long', year: 'numeric' });
+  return label.charAt(0).toUpperCase() + label.slice(1);
 });
 
 const daysInMonth = computed(() => new Date(viewYear.value, viewMonth.value + 1, 0).getDate());

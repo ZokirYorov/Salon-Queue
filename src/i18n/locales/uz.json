@@ -207,6 +207,9 @@
     "tomorrow": "Ertaga",
     "chooseStaff": "Xodimni tanlang",
     "noStaff": "Bu xizmat uchun faol xodim topilmadi.",
+    "staffNextFree": "Eng yaqin:",
+    "staffFreeCount": "{n} ta bo'sh vaqt",
+    "staffFullyBooked": "Bu kunga bo'sh vaqt yo'q",
     "chooseTime": "Vaqtni tanlang",
     "freeSlots": "{hours} · {n} ta bo'sh vaqt",
     "hideBusy": "Band vaqtlarni yashirish",
@@ -267,7 +270,8 @@
     "cancelling": "Bekor qilinmoqda...",
     "yesCancel": "Ha, bekor qilish",
     "leaveReview": "Sharh qoldirish",
-    "reviewAgain": "Yana sharh qoldirish",
+    "yourReview": "Sizning bahoyingiz",
+    "cancelReason": "Sabab",
     "reviewLabel": "Xizmat haqida fikringiz (ixtiyoriy)",
     "reviewPlaceholder": "Fikringiz...",
     "stars": {
@@ -287,7 +291,7 @@
       "all": "Hammasi",
       "upcoming": "Kelayotgan",
       "completed": "Bajarilgan",
-      "cancelled": "Bekor qilingan / Kelmadi"
+      "cancelled": "Bekor / Kelmadi"
     },
     "cancelled": "Navbat bekor qilindi",
     "cancelError": "Bekor qilishda xatolik yuz berdi",
@@ -334,5 +338,14 @@
     "empty": "Bu kunda navbat yo'q",
     "loadError": "Navbatlarni yuklab bo'lmadi",
     "goToBusiness": "{name} sahifasiga o'tish"
+  },
+  "pwa": {
+    "iosTitle": "Ilovani o'rnatish",
+    "iosSubtitle": "iPhone / iPad ekraningizga 3 qadamda qo'shing",
+    "iosStep1": "Brauzerdagi «Ulashish» tugmasini bosing (Safari'da — pastda, Chrome'da — manzil satrida)",
+    "iosStep2": "Ro'yxatdan «Ekranga qo'shish» (Add to Home Screen) ni tanlang",
+    "iosStep3": "Yuqoridagi «Qo'shish» tugmasini bosing — ikonka ekraningizda paydo bo'ladi",
+    "iosNote": "Ilova to'liq ekranda, alohida ikonka bilan ochiladi. App Store kerak emas.",
+    "iosOk": "Tushunarli"
   }
 }

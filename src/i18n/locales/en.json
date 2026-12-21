@@ -207,6 +207,9 @@
     "tomorrow": "Tomorrow",
     "chooseStaff": "Choose a specialist",
     "noStaff": "No active specialists found for this service.",
+    "staffNextFree": "Next free:",
+    "staffFreeCount": "{n} slots free",
+    "staffFullyBooked": "No free time this day",
     "chooseTime": "Choose a time",
     "freeSlots": "{hours} · {n} free slot | {hours} · {n} free slots",
     "hideBusy": "Hide booked times",
@@ -267,7 +270,8 @@
     "cancelling": "Cancelling...",
     "yesCancel": "Yes, cancel",
     "leaveReview": "Leave a review",
-    "reviewAgain": "Leave another review",
+    "yourReview": "Your review",
+    "cancelReason": "Reason",
     "reviewLabel": "Your feedback about the service (optional)",
     "reviewPlaceholder": "Your feedback...",
     "stars": {
@@ -334,5 +338,14 @@
     "empty": "No bookings on this day",
     "loadError": "Could not load bookings",
     "goToBusiness": "Go to {name} page"
+  },
+  "pwa": {
+    "iosTitle": "Install the app",
+    "iosSubtitle": "Add it to your iPhone / iPad home screen in 3 steps",
+    "iosStep1": "Tap the Share button (bottom bar in Safari, address bar in Chrome)",
+    "iosStep2": "Choose «Add to Home Screen»",
+    "iosStep3": "Tap «Add» at the top — the icon appears on your home screen",
+    "iosNote": "The app opens full screen with its own icon. No App Store needed.",
+    "iosOk": "Got it"
   }
 }
