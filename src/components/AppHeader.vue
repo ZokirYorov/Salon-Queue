@@ -49,15 +49,10 @@
         <template v-if="!authStore.user">
           <button
             @click="openAuth($event, 'login')"
-            class="header-chip px-3 py-1 text-sm font-medium text-slate-600 dark:text-slate-300 hover:text-teal-600 dark:hover:text-teal-400 transition"
+            class="flex h-9 cursor-pointer items-center gap-1.5 rounded-xl bg-teal-600 px-3.5 text-sm font-semibold text-white shadow-sm transition hover:bg-teal-700"
           >
+            <LogIn class="h-4 w-4" />
             {{ t('header.signIn') }}
-          </button>
-          <button
-            @click="openAuth($event, 'register')"
-            class="text-sm font-semibold bg-teal-600 hover:bg-teal-700 text-white px-3 py-1 rounded-lg transition"
-          >
-            {{ t('header.signUp') }}
           </button>
         </template>
 
@@ -209,7 +204,7 @@ import { useAuthModal } from '@/composables/useAuthModal';
 import { firstInitial, personName } from '@/utils/names';
 import {usePwaInstall} from "@/composables/usePwaInstall";
 import { useToast } from 'vue-toastification';
-import { Download } from 'lucide-vue-next'
+import { Download, LogIn } from 'lucide-vue-next'
 import AppLogo from '@/components/AppLogo.vue'
 import LanguageSwitcher from '@/components/LanguageSwitcher.vue'
 import { useI18n } from 'vue-i18n'
