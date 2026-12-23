@@ -4,7 +4,8 @@
       type="button"
       :aria-label="t('language.label')"
       :title="t('language.label')"
-      class="flex h-9 cursor-pointer items-center gap-1 rounded-lg px-2 text-sm font-semibold text-slate-500 transition-colors hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800"
+      class="flex h-9 cursor-pointer items-center gap-1 rounded-lg px-2 text-sm font-semibold text-slate-500 dark:text-slate-300 transition duration-200 ease-out hover:bg-slate-900/[.06] hover:ring-1 hover:ring-slate-900/10 dark:hover:bg-white/10 dark:hover:ring-white/15 active:scale-95 active:bg-slate-900/[.06] active:ring-1 active:ring-slate-900/10 dark:active:bg-white/10 dark:active:ring-white/15 [-webkit-tap-highlight-color:transparent]"
+      :class="open && 'bg-slate-900/[.06] ring-1 ring-slate-900/10 dark:bg-white/10 dark:ring-white/15'"
       @click="open = !open"
     >
       <Globe class="h-5 w-5" />
@@ -13,7 +14,7 @@
 
     <div
       v-if="open"
-      class="absolute right-0 top-full z-50 mt-2 w-26 rounded-xl border border-slate-200 bg-white py-1 shadow-lg dark:border-slate-700 dark:bg-slate-800"
+      class="absolute right-0 top-full z-50 mt-2 w-36 rounded-xl border border-slate-200 bg-white py-1 shadow-lg dark:border-slate-700 dark:bg-slate-800"
     >
       <button
         v-for="loc in SUPPORTED_LOCALES"
@@ -39,7 +40,7 @@ const { t, locale } = useI18n()
 const open = ref(false)
 
 const currentShort = computed(
-  () => SUPPORTED_LOCALES.find((l) => l.code === locale.value)?.short ?? 'UZ'
+  () => SUPPORTED_LOCALES.find((l) => l.code === locale.value)?.short ?? 'ÖZ'
 )
 
 function select(code: SupportedLocale) {

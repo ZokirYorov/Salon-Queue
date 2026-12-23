@@ -6,7 +6,7 @@
       <RouterLink
           to="/businesses"
           :aria-label="t('header.home')"
-          class="header-chip rounded-xl py-1 pl-1 pr-3"
+          class="header-chip shrink-0 rounded-xl py-1 pl-1 pr-1.5 sm:pr-3"
       >
         <AppLogo size="sm" />
       </RouterLink>
@@ -16,7 +16,7 @@
             v-for="link in navLinks"
             :key="link.to"
             :to="link.to"
-            class="header-chip hidden px-3 py-1.5 text-sm font-medium transition sm:block"
+            class="hidden rounded-lg px-3 py-1.5 text-sm font-medium sm:block transition duration-200 ease-out hover:bg-slate-900/[.06] hover:ring-1 hover:ring-slate-900/10 dark:hover:bg-white/10 dark:hover:ring-white/15 active:scale-95 active:bg-slate-900/[.06] active:ring-1 active:ring-slate-900/10 dark:active:bg-white/10 dark:active:ring-white/15 [-webkit-tap-highlight-color:transparent]"
             :class="isActive(link.to)
             ? 'text-teal-600 dark:text-teal-400 font-semibold'
             : 'text-slate-600 dark:text-slate-300 hover:text-teal-600 dark:hover:text-teal-400'"
@@ -25,11 +25,30 @@
           </RouterLink>
         </template>
 
-        <LanguageSwitcher class="header-chip" />
+        <!-- Biznes paneliga o'tish (alohida biznes ilovasi) -->
+        <a
+          :href="`${businessAppUrl}/?from=client`"
+          :title="t('switch.toPanelHint')"
+          :aria-label="t('switch.toPanelHint')"
+          class="group flex h-9 shrink-0 items-center gap-2 rounded-xl pl-1 pr-1 text-left sm:pr-2.5 transition duration-200 ease-out hover:bg-slate-900/[.06] hover:ring-1 hover:ring-slate-900/10 dark:hover:bg-white/10 dark:hover:ring-white/15 active:scale-95 active:bg-slate-900/[.06] active:ring-1 active:ring-slate-900/10 dark:active:bg-white/10 dark:active:ring-white/15 [-webkit-tap-highlight-color:transparent]"
+        >
+          <span class="relative flex h-7 w-7 items-center justify-center rounded-lg bg-linear-to-br from-slate-700 to-slate-900 text-white shadow-sm dark:from-slate-600 dark:to-slate-800">
+            <Store class="h-4 w-4" />
+            <span class="absolute -right-1 -bottom-1 flex h-3.5 w-3.5 items-center justify-center rounded-full bg-teal-500 ring-2 ring-white dark:ring-slate-900">
+              <ArrowRight class="h-2.5 w-2.5" :stroke-width="3" />
+            </span>
+          </span>
+          <span class="hidden flex-col leading-none sm:flex">
+            <span class="text-[10px] font-medium text-slate-400 dark:text-slate-500">{{ t('switch.forBusinessCaption') }}</span>
+            <span class="mt-0.5 text-[13px] font-bold text-slate-800 group-hover:text-teal-700 dark:text-slate-100 dark:group-hover:text-teal-300">{{ t('switch.toPanel') }}</span>
+          </span>
+        </a>
+
+        <LanguageSwitcher />
 
         <button
           @click="toggleTheme"
-          class="header-chip w-9 h-9 rounded-lg cursor-pointer flex items-center justify-center text-slate-500 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors flex-shrink-0"
+          class="w-9 h-9 rounded-lg cursor-pointer flex items-center justify-center text-slate-500 dark:text-slate-300 shrink-0 transition duration-200 ease-out hover:bg-slate-900/[.06] hover:ring-1 hover:ring-slate-900/10 dark:hover:bg-white/10 dark:hover:ring-white/15 active:scale-95 active:bg-slate-900/[.06] active:ring-1 active:ring-slate-900/10 dark:active:bg-white/10 dark:active:ring-white/15 [-webkit-tap-highlight-color:transparent]"
           :title="theme === 'dark' ? t('header.toLight') : t('header.toDark')"
         >
           <svg
@@ -45,11 +64,11 @@
           </svg>
         </button>
 
-        <!-- Anonymous: Kirish / Ro'yxatdan o'tish -->
+        <!-- Anonymous: Kirish -->
         <template v-if="!authStore.user">
           <button
             @click="openAuth($event, 'login')"
-            class="flex h-9 cursor-pointer items-center gap-1.5 rounded-xl bg-teal-600 px-3.5 text-sm font-semibold text-white shadow-sm transition hover:bg-teal-700"
+            class="flex h-9 shrink-0 cursor-pointer items-center gap-1.5 rounded-xl bg-teal-600 px-2.5 sm:px-3.5 text-sm font-semibold text-white shadow-sm transition hover:bg-teal-700"
           >
             <LogIn class="h-4 w-4" />
             {{ t('header.signIn') }}
@@ -64,10 +83,10 @@
         >
           <button
             @click="dropdownOpen = !dropdownOpen"
-            class="header-chip flex items-center cursor-pointer gap-1 text-sm font-semibold rounded-lg px-1 py-1.5 transition sm:gap-2 sm:px-2"
+            class="flex h-9 items-center cursor-pointer gap-1 text-sm font-semibold rounded-lg px-1 sm:gap-2 sm:px-2 transition duration-200 ease-out hover:bg-slate-900/[.06] hover:ring-1 hover:ring-slate-900/10 dark:hover:bg-white/10 dark:hover:ring-white/15 active:scale-95 active:bg-slate-900/[.06] active:ring-1 active:ring-slate-900/10 dark:active:bg-white/10 dark:active:ring-white/15 [-webkit-tap-highlight-color:transparent]"
             :class="isActive('/profile')
             ? 'bg-teal-100 dark:bg-teal-500/20 text-teal-700 dark:text-teal-300 hover:bg-teal-200 dark:hover:bg-teal-500/30'
-            : 'text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800'"
+            : ['text-slate-700 dark:text-slate-200', dropdownOpen && 'bg-slate-900/[.06] ring-1 ring-slate-900/10 dark:bg-white/10 dark:ring-white/15']"
           >
             <span class="w-7 h-7 rounded-full bg-teal-500 text-white text-xs font-bold flex items-center justify-center flex-shrink-0 overflow-hidden">
               <img
@@ -126,7 +145,7 @@
                 type="button"
                 :disabled="isInstalling"
                 :class="[
-              'w-full flex items-center gap-2 px-4 py-2.5 text-sm text-slate-700 hover:bg-slate-50 transition-colors',
+              'w-full flex cursor-pointer items-center gap-2 px-4 py-2.5 text-sm text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors',
               isInstalling ? 'opacity-60 cursor-not-allowed' : ''
             ]"
                 @click="handleInstall"
@@ -204,7 +223,7 @@ import { useAuthModal } from '@/composables/useAuthModal';
 import { firstInitial, personName } from '@/utils/names';
 import {usePwaInstall} from "@/composables/usePwaInstall";
 import { useToast } from 'vue-toastification';
-import { Download, LogIn } from 'lucide-vue-next'
+import { Download, Store, ArrowRight, LogIn } from 'lucide-vue-next'
 import AppLogo from '@/components/AppLogo.vue'
 import LanguageSwitcher from '@/components/LanguageSwitcher.vue'
 import { useI18n } from 'vue-i18n'
@@ -248,8 +267,8 @@ const handleInstall = async () => {
   try {
     const installed = await install()
 
-    // iOS: qo'llanma oynasi ochildi, natija haqida xabar ko'rsatmaymiz
-    if (installed === 'ios-guide') return
+    // Qo'llanma oynasi ochildi (iOS / Android / ilova ichidagi brauzer), natija haqida xabar ko'rsatmaymiz
+    if (installed === 'guide') return
 
     if (installed) {
       toast.success(t('header.installed'))
@@ -262,6 +281,8 @@ const handleInstall = async () => {
     isInstalling.value = false
   }
 }
+
+const businessAppUrl = ((import.meta.env.VITE_BUSINESS_APP_URL as string | undefined) || 'https://onetime-managment.netlify.app').replace(/\/$/, '');
 
 function openAuth(event: MouseEvent, mode: 'login' | 'register') {
   authModal.open({ mode, anchorEl: event.currentTarget as HTMLElement });

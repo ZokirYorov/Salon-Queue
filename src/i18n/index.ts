@@ -7,10 +7,10 @@ import en from './locales/en.json'
 export type SupportedLocale = 'uz' | 'uz-Cyrl' | 'ru' | 'en'
 
 export const SUPPORTED_LOCALES: { code: SupportedLocale; label: string; short: string }[] = [
-  { code: 'uz', label: "Öz", short: 'ÖZ' },
-  { code: 'uz-Cyrl', label: 'Ўз', short: 'ЎЗ' },
-  { code: 'ru', label: 'Ру', short: 'RU' },
-  { code: 'en', label: 'En', short: 'EN' },
+  { code: 'uz', label: "Özbekcha", short: 'ÖZ' },
+  { code: 'uz-Cyrl', label: 'Ўзбекча', short: 'ЎЗ' },
+  { code: 'ru', label: 'Русский', short: 'RU' },
+  { code: 'en', label: 'English', short: 'EN' },
 ]
 
 const STORAGE_KEY = 'navbat-locale'

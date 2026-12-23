@@ -13,6 +13,11 @@ import App from "./App.vue";
 import axios from "axios";
 axios.defaults.baseURL="";
 import { registerSW } from 'virtual:pwa-register'
+import { initPwaInstall } from './composables/usePwaInstall'
+
+// `beforeinstallprompt` sahifa yuklanishi bilan keladi — uni header ochilishidan oldin ushlab qolamiz
+initPwaInstall()
+
 
 registerSW({
     immediate: true,
