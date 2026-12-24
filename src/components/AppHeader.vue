@@ -22,6 +22,14 @@
             : 'text-slate-600 dark:text-slate-300 hover:text-teal-600 dark:hover:text-teal-400'"
           >
             {{ link.label }}
+            <!-- Yordam: operator javob yozgan -->
+            <span
+                v-if="link.to === '/client/support' && supportUnreadCount > 0"
+                class="ml-1 inline-flex h-4.5 min-w-4.5 items-center justify-center rounded-full bg-red-500 px-1 align-[1px] text-[10px] font-bold text-white"
+                :aria-label="t('support.unreadAria', { n: supportUnreadCount })"
+            >
+              {{ supportUnreadCount > 99 ? '99+' : supportUnreadCount }}
+            </span>
           </RouterLink>
         </template>
 
@@ -30,25 +38,28 @@
           :href="`${businessAppUrl}/?from=client`"
           :title="t('switch.toPanelHint')"
           :aria-label="t('switch.toPanelHint')"
-          class="group flex h-9 shrink-0 items-center gap-2 rounded-xl pl-1 pr-1 text-left sm:pr-2.5 transition duration-200 ease-out hover:bg-slate-900/[.06] hover:ring-1 hover:ring-slate-900/10 dark:hover:bg-white/10 dark:hover:ring-white/15 active:scale-95 active:bg-slate-900/[.06] active:ring-1 active:ring-slate-900/10 dark:active:bg-white/10 dark:active:ring-white/15 [-webkit-tap-highlight-color:transparent]"
+          class="group flex h-9 shrink-0 items-center gap-2 rounded-xl pl-1 pr-1 text-left max-sm:pl-1.5 min-[360px]:pr-3 sm:pr-2.5 max-sm:bg-white/70 max-sm:ring-1 max-sm:ring-slate-900/10 dark:max-sm:bg-white/[.04] dark:max-sm:ring-white/15 transition duration-200 ease-out hover:bg-slate-900/[.06] hover:ring-1 hover:ring-slate-900/10 dark:hover:bg-white/10 dark:hover:ring-white/15 active:scale-95 active:bg-slate-900/[.06] active:ring-1 active:ring-slate-900/10 dark:active:bg-white/10 dark:active:ring-white/15 [-webkit-tap-highlight-color:transparent]"
         >
-          <span class="relative flex h-7 w-7 items-center justify-center rounded-lg bg-linear-to-br from-slate-700 to-slate-900 text-white shadow-sm dark:from-slate-600 dark:to-slate-800">
+          <span class="relative flex h-7 w-7 items-center justify-center rounded-lg bg-linear-to-br from-blue-500 to-blue-700 text-white shadow-sm shadow-blue-600/30">
             <Store class="h-4 w-4" />
             <span class="absolute -right-1 -bottom-1 flex h-3.5 w-3.5 items-center justify-center rounded-full bg-teal-500 ring-2 ring-white dark:ring-slate-900">
               <ArrowRight class="h-2.5 w-2.5" :stroke-width="3" />
             </span>
           </span>
+          <!-- Telefonda qisqa nom, har so'z alohida qatorda (320px kabi juda tor ekranda faqat ikonka) -->
+          <span class="hidden w-min text-[11px] leading-[1.15] font-semibold text-slate-600 group-hover:text-blue-700 min-[360px]:block sm:hidden dark:text-slate-300 dark:group-hover:text-blue-300">{{ t('switch.toPanelShort') }}</span>
           <span class="hidden flex-col leading-none sm:flex">
             <span class="text-[10px] font-medium text-slate-400 dark:text-slate-500">{{ t('switch.forBusinessCaption') }}</span>
-            <span class="mt-0.5 text-[13px] font-bold text-slate-800 group-hover:text-teal-700 dark:text-slate-100 dark:group-hover:text-teal-300">{{ t('switch.toPanel') }}</span>
+            <span class="mt-0.5 text-[13px] font-bold text-slate-800 group-hover:text-blue-700 dark:text-slate-100 dark:group-hover:text-blue-300">{{ t('switch.toPanel') }}</span>
           </span>
         </a>
 
-        <LanguageSwitcher />
+        <!-- Telefonda til va fon pastki menyuning "Ko'proq" bo'limida -->
+        <LanguageSwitcher class="hidden sm:block" />
 
         <button
           @click="toggleTheme"
-          class="w-9 h-9 rounded-lg cursor-pointer flex items-center justify-center text-slate-500 dark:text-slate-300 shrink-0 transition duration-200 ease-out hover:bg-slate-900/[.06] hover:ring-1 hover:ring-slate-900/10 dark:hover:bg-white/10 dark:hover:ring-white/15 active:scale-95 active:bg-slate-900/[.06] active:ring-1 active:ring-slate-900/10 dark:active:bg-white/10 dark:active:ring-white/15 [-webkit-tap-highlight-color:transparent]"
+          class="hidden sm:flex w-9 h-9 rounded-lg cursor-pointer items-center justify-center text-slate-500 dark:text-slate-300 shrink-0 transition duration-200 ease-out hover:bg-slate-900/[.06] hover:ring-1 hover:ring-slate-900/10 dark:hover:bg-white/10 dark:hover:ring-white/15 active:scale-95 active:bg-slate-900/[.06] active:ring-1 active:ring-slate-900/10 dark:active:bg-white/10 dark:active:ring-white/15 [-webkit-tap-highlight-color:transparent]"
           :title="theme === 'dark' ? t('header.toLight') : t('header.toDark')"
         >
           <svg
@@ -227,6 +238,7 @@ import { Download, Store, ArrowRight, LogIn } from 'lucide-vue-next'
 import AppLogo from '@/components/AppLogo.vue'
 import LanguageSwitcher from '@/components/LanguageSwitcher.vue'
 import { useI18n } from 'vue-i18n'
+import { supportUnreadCount } from '@/composables/useSupportUnread'
 
 const { t } = useI18n();
 

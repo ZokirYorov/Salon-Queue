@@ -124,15 +124,28 @@
         >
           <div class="h-9 w-1 shrink-0 rounded-full bg-teal-500/70" />
           <div class="min-w-0 flex-1">
-            <p class="truncate text-sm font-black text-slate-800 dark:text-white">
-              {{ ticket.subject }}
+            <p class="flex items-center gap-2 text-sm font-black text-slate-800 dark:text-white">
+              <span
+                  v-if="isTicketUnread(ticket)"
+                  class="h-2.5 w-2.5 shrink-0 rounded-full bg-red-500"
+                  :title="t('support.newReply')"
+                  :aria-label="t('support.newReply')"
+              />
+              <span class="truncate">{{ ticket.subject }}</span>
             </p>
-            <p class="mt-1 text-xs text-slate-400">
+            <!-- Telefonda holat sana yonida (nomga joy qolishi uchun) -->
+            <p class="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-slate-400">
               {{ date(ticket.updatedAt) }}
+              <span
+                  :class="['rounded-full px-2 py-0.5 text-[11px] font-bold sm:hidden',
+                   statusClass[ticket.status]]"
+              >
+                {{ t(`support.status.${ticket.status}`) }}
+              </span>
             </p>
           </div>
           <span
-              :class="['shrink-0 rounded-full px-2.5 py-1 text-xs font-bold',
+              :class="['hidden shrink-0 rounded-full px-2.5 py-1 text-xs font-bold sm:inline',
                statusClass[ticket.status]]"
           >
             {{ t(`support.status.${ticket.status}`) }}
@@ -193,6 +206,7 @@ import { useToast } from 'vue-toastification'
 import { useI18n } from 'vue-i18n'
 import { dateLocale } from '@/i18n'
 import { supportApi, type SupportStatus, type SupportTicket } from '@/api/support'
+import { ingestTickets, isTicketUnread, markTicketSeen } from '@/composables/useSupportUnread'
 
 const toast = useToast()
 const { t } = useI18n()
@@ -215,6 +229,7 @@ async function loadTickets() {
   loading.value = true
   try {
     tickets.value = (await supportApi.mine()).data.content
+    ingestTickets(tickets.value)
   }
   catch {
     toast.error(t('support.loadError'))
@@ -240,6 +255,7 @@ async function openTelegram() {
 async function openTicket(id: string) {
   try {
     selected.value = (await supportApi.mineGet(id)).data
+    markTicketSeen(selected.value)
     await nextTick()
     // Yozishmalar bloki ekranga to'liq sig'adi: unga scroll qilamiz va oxirgi xabarni ko'rsatamiz
     conversationEl.value?.scrollIntoView({ behavior: 'smooth', block: 'start' })

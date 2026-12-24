@@ -49,7 +49,13 @@
     "logoutConfirm": "Are you sure you want to log out?",
     "logoutButton": "Log out",
     "calendar": "Calendar",
-    "homeTab": "Home"
+    "homeTab": "Home",
+    "more": "More",
+    "settings": "Settings",
+    "appearance": "Theme",
+    "light": "Light",
+    "dark": "Dark",
+    "helpDesc": "Questions and support"
   },
   "auth": {
     "loginTitle": "Sign in",
@@ -300,6 +306,8 @@
     "loadError": "Could not load bookings"
   },
   "support": {
+    "newReply": "New reply",
+    "unreadAria": "{n} new replies",
     "badge": "Help center",
     "title": "How can we help?",
     "subtitle": "Write to us on Telegram — replies and request status are saved here.",
@@ -365,6 +373,7 @@
   },
   "switch": {
     "toPanel": "Business panel",
+    "toPanelShort": "For business",
     "toPanelHint": "Go to the business management panel",
     "forBusinessCaption": "Own a business?"
   },

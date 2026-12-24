@@ -49,7 +49,13 @@
     "logoutConfirm": "Haqiqatan ham tizimdan chiqmoqchimisiz?",
     "logoutButton": "Chiqish",
     "calendar": "Taqvim",
-    "homeTab": "Asosiy"
+    "homeTab": "Asosiy",
+    "more": "Ko'proq",
+    "settings": "Sozlamalar",
+    "appearance": "Fon",
+    "light": "Yorug'",
+    "dark": "Tungi",
+    "helpDesc": "Savollar va qo'llab-quvvatlash"
   },
   "auth": {
     "loginTitle": "Tizimga kirish",
@@ -300,6 +306,8 @@
     "loadError": "Navbatlarni yuklab bo'lmadi"
   },
   "support": {
+    "newReply": "Yangi javob",
+    "unreadAria": "{n} ta yangi javob",
     "badge": "Yordam markazi",
     "title": "Qanday yordam bera olamiz?",
     "subtitle": "Telegram orqali yozing, javob va jarayon holati shu yerda saqlanadi.",
@@ -365,6 +373,7 @@
   },
   "switch": {
     "toPanel": "Biznes paneli",
+    "toPanelShort": "Biznes uchun",
     "toPanelHint": "Biznesingizni boshqarish paneliga o'tish",
     "forBusinessCaption": "Biznesingiz bormi?"
   },

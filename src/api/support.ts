@@ -22,4 +22,8 @@ export const supportApi = {
   createTelegramLink: () => apiClient.post<{ url: string }>('/telegram/link', null, { params: { source: 'USER_APP' } }),
   mine: () => apiClient.get<{ content: SupportTicket[] }>('/support/tickets'),
   mineGet: (id: string) => apiClient.get<SupportTicket>(`/support/tickets/${id}`),
+  // O'qilmagan javoblar soni va "o'qildi" belgisi — backend'da hali yo'q (taxminiy manzillar).
+  // VITE_SUPPORT_UNREAD_API=true bo'lgandagina chaqiriladi, ungacha belgi frontend'da hisoblanadi.
+  unreadCount: () => apiClient.get<{ count: number }>('/support/tickets/unread-count'),
+  markRead: (id: string) => apiClient.post(`/support/tickets/${id}/read`),
 }
