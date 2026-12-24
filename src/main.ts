@@ -14,6 +14,7 @@ import axios from "axios";
 axios.defaults.baseURL="";
 import { registerSW } from 'virtual:pwa-register'
 import { initPwaInstall } from './composables/usePwaInstall'
+import { initAnalytics } from './analytics'
 
 // `beforeinstallprompt` sahifa yuklanishi bilan keladi — uni header ochilishidan oldin ushlab qolamiz
 initPwaInstall()
@@ -24,6 +25,9 @@ registerSW({
 })
 
 const pinia = createPinia()
+
+// Statistika: VITE_GA_ID / VITE_YM_ID berilgan bo'lsa (faqat production)
+initAnalytics(router)
 
 createApp(App)
     .use(Toast, {

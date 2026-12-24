@@ -804,6 +804,7 @@ import { apiErrorMessage } from '@/utils/apiError';
 import DatePicker from '@/components/DatePicker.vue';
 import AppHeader from '@/components/AppHeader.vue';
 import BusinessMap from '@/components/BusinessMap.vue';
+import { trackEvent } from '@/analytics';
 
 const { t } = useI18n();
 const toast = useToast();
@@ -1152,6 +1153,7 @@ async function submit() {
       endAt,
       customerNote: form.customerNote.trim() || undefined,
     });
+    trackEvent('booking_created', { source: 'client' });
     toast.success(t('book.bookedSuccess'));
     await router.push('/client/my');
   } catch (e: any) {

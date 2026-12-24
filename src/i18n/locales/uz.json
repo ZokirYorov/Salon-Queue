@@ -367,5 +367,11 @@
     "toPanel": "Biznes paneli",
     "toPanelHint": "Biznesingizni boshqarish paneliga o'tish",
     "forBusinessCaption": "Biznesingiz bormi?"
+  },
+  "sms": {
+    "reminder": "SMS eslatma",
+    "soon": "tez orada",
+    "soonHint": "Navbatdan oldin SMS eslatma tez orada ishga tushadi",
+    "enabledHint": "Navbatingizdan oldin SMS eslatma yuboriladi"
   }
 }

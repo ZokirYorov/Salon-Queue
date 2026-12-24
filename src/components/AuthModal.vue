@@ -132,6 +132,7 @@ import { useRouter } from 'vue-router';
 import { useAuthStore } from '@/stores/auth';
 import { useAuthModal } from '@/composables/useAuthModal';
 import { useI18n } from 'vue-i18n';
+import { trackEvent } from '@/analytics';
 
 const { t } = useI18n();
 const router = useRouter();
@@ -252,6 +253,7 @@ async function handleLogin() {
   loading.value = true;
   try {
     await authStore.login({ login: loginForm.login.trim(), password: loginForm.password });
+    trackEvent('login');
     handleSuccess();
   } catch (e: any) {
     if (e?.response?.status === 401) {
@@ -282,6 +284,7 @@ async function handleRegister() {
       email: registerForm.email.trim(),
       phone: phone.value,
     });
+    trackEvent('sign_up');
     handleSuccess();
   } catch (e: any) {
     error.value = e?.response?.data?.message || t('auth.registerError');

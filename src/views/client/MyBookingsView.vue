@@ -114,6 +114,7 @@
             >
               {{ statusLabel(nextBooking.status) }}
             </span>
+            <SmsReminderChip :booking="nextBooking" />
             <RouterLink
                 :to="`/business/${nextBooking.businessId}`"
                 class="rounded-xl border border-slate-200 px-3 py-2 text-xs font-black text-slate-700 transition hover:border-teal-400 hover:text-teal-700 dark:border-slate-600 dark:text-slate-200 dark:hover:border-teal-400 dark:hover:text-teal-300"
@@ -197,6 +198,7 @@
               >
                 {{ statusLabel(b.status) }}
               </span>
+              <SmsReminderChip :booking="b" compact />
             </div>
             <p class="flex flex-col gap-1 mt-1 truncate text-xs text-slate-500 dark:text-slate-200">
               <span>
@@ -463,8 +465,10 @@ import { statusLabel, statusClass, statusBorderClass, formatPhone, phoneHref } f
 import { businessesApi } from '@/api/businesses';
 import { apiErrorMessage } from '@/utils/apiError';
 import { Building2, User } from 'lucide-vue-next';
+import SmsReminderChip from '@/components/SmsReminderChip.vue';
 import { bookingStaffName } from '@/utils/names';
 import { dateLocale } from '@/i18n';
+import { trackEvent } from '@/analytics';
 
 type BookingFilter = 'all' | 'upcoming' | 'completed' | 'cancelled';
 
@@ -627,6 +631,7 @@ async function confirmCancel() {
   try {
     await bookingsApi.update(cancelTarget.value.id, { status: 'CANCELLED_BY_CUSTOMER' });
     cancelTarget.value = null;
+    trackEvent('booking_cancelled', { by: 'client' });
     toast.success(t('bookings.cancelled'));
     await loadBookings();
   } catch (e) {

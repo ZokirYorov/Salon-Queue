@@ -367,5 +367,11 @@
     "toPanel": "Business panel",
     "toPanelHint": "Go to the business management panel",
     "forBusinessCaption": "Own a business?"
+  },
+  "sms": {
+    "reminder": "SMS reminder",
+    "soon": "coming soon",
+    "soonHint": "SMS reminders before your appointment are coming soon",
+    "enabledHint": "You'll get an SMS reminder before your appointment"
   }
 }
